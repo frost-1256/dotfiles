@@ -164,6 +164,7 @@ in
     shellAliases = {
       nix-gc = "sudo nix-collect-garbage -d && sudo nixos-rebuild switch";
       ":q" = "exit";
+      flake = "nix flake";
 
       vim = "nvim";
       vi = "nvim";
