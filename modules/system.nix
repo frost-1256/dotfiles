@@ -19,10 +19,18 @@
     "input"
   ];
 
+  # Lix を本体にし、iets を nix 系コマンドの前段に置く
+  iets.classic = {
+    enable = true;
+    nix = pkgs.lix;
+  };
+
   nix.settings = {
     # 置換 (binary cache からの取得) を並列化して rebuild の DL 時間を短縮。
-    http-connections = 50;
-    max-substitution-jobs = 16;
+    http-connections = 64;
+    max-substitution-jobs = 32;
+    build-poll-interval = 1;
+    warn-dirty = false;
     experimental-features = [
       "nix-command"
       "flakes"
@@ -34,11 +42,14 @@
       "https://nixos-nothing-spacewar.cachix.org"
       # sweet-ime は CI ビルド成果を cachix に置いている (上流 README の設定を取り込み)
       "https://sweet-ime.cachix.org"
+      # llm-agents.nix / iets (numtide) のビルド成果
+      "https://cache.numtide.com"
     ];
     trusted-public-keys = [
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       "nixos-nothing-spacewar.cachix.org-1:TWmfQAaPB47M0zWUX6m2YgjKKu+WJYqwFtt9nR9pZDU="
       "sweet-ime.cachix.org-1:KrnImhtgcdSD1qlYusdBprFJWl/AsgL24H+QUwDZbIY="
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
     ];
     # nixConfig (extra-*) の信任確認と restricted 設定の上書きを許すユーザー。
     # 無いと flake 利用時に extra-substituters/extra-trusted-public-keys の

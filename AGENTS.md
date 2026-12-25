@@ -168,6 +168,14 @@ spring (haru) の NixOS dotfiles リポジトリ。作業中に新しいクセ�
 - i18n は `en_US.UTF-8` ベース + `extraLocaleSettings` で ja_JP を個別指定（fcitx5 + Sweet IME 入力。`sweet-ime` flake input の fcitx5 アドオン、`home/fcitx5`）。sweet-ime は CI ビルドを `https://sweet-ime.cachix.org`（鍵 `sweet-ime.cachix.org-1:KrnImhtgcdSD1qlYusdBprFJWl/AsgL24H+QUwDZbIY=`）に置いているので、`flake.nix` の `nixConfig` と `modules/system.nix` の `nix.settings` の両方に入れている (上流 README どおり。片方だけだと install 時 / 実行時でソースビルドになる)
 - **罠 (fcitx5)**: HM の `i18n.inputMethod.fcitx5.settings` は既定で `~/.config/fcitx5` を丸ごと store への symlink にする (`xdg.configFile.fcitx5`)。fcitx5 は実行時に cached_layouts を書き、終了時に config を書き戻すので、symlink が実ファイルに化けて次の rebuild が clobber エラーになる。spring-b550m-pro4 の host で `home-manager.users.${username}.xdg.configFile.fcitx5 = { recursive = true; force = true; }` (宣言ファイルだけ個別リンク + 書き戻しを上書き)。t14 で同じ症状が出たら同じ 2 行を足す (2026-11-16)
 
+## 2026-12-25 の復元 (世代 490 → リポジトリ)
+
+- 未 push のまま `~/dotfiles` を clone し直して 12 月分の変更が失われたため、稼働中の世代 490 から書き戻した。`toplevel.drvPath` が `nix-store -q --deriver /run/current-system` と完全一致することを確認済み。コメントと t14 以外のホスト固有の変更は復元できていない
+- 復元の手がかり: 設定の中身は `.drv` の env、flake input の rev は `~/.cache/nix/fetcher-cache-v1.sqlite` (Lix) に残る
+- ターミナルは odango (`home/odango`)、nix 本体は Lix + iets (`modules/system.nix` の `iets.classic`)。`home/wezterm` と `home/omp` はどこからも import していない (omp は flake input も削除済み。戻すなら input 宣言・モジュール・import をまとめて戻す)
+- **罠**: `droidspaces` は 2026-12-16 の `0595f961` で flake.nix が無くなっており、`nix flake update` で上げると lock 更新が落ちる。`77e63323` のまま据え置き
+- `home.packages` の並び順は import の順番と場所で変わり、drv のハッシュも変わる (中身は同じ)
+
 ## nix 信任 (trusted-users)
 
 - **罠**: `nixConfig`（flake 直下の `extra-*`）を使うにはユーザーが trusted-user である必要がある。`trusted-users` 未指定（既定 `root`）だと、flake 利用のたびに extra-substituters / extra-trusted-public-keys の y/N プロンプトが出続け、さらにクライアント側から restricted 設定（`trusted-public-keys` 等）を渡すと `ignoring the client-specified setting ... not a trusted user` で無視される（2026-10-17 実測）。`modules/system.nix` の `nix.settings.trusted-users = [ username ]` で解決済み。`spring` を trusted にすると flake の nixConfig は確認なしで自動適用される（初回 prompt の "permanently mark" は `~/.local/share/nix/trusted-settings.json` に保存される派であり、trusted-users 化後は出ない）

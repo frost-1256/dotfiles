@@ -46,7 +46,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-    omp.url = "github:can1357/oh-my-pi";
+    # 自作ターミナル。home/odango で使う
+    odango.url = "github:frost-1256/odango";
+    odango.inputs.nixpkgs.follows = "nixpkgs";
+    # nixpkgs から削除された floorp-bin を引き継いだ自前 flake
+    floorp-bin.url = "github:frost-1256/floorp-bin";
+    floorp-bin.inputs.nixpkgs.follows = "nixpkgs";
+    # nix コマンドの前段 (modules/system.nix の iets.classic)
+    iets.url = "github:numtide/iets";
+    iets.inputs.nixpkgs.follows = "nixpkgs";
     gaze.url = "github:GunduLabs/gaze";
     gaze.inputs.nixpkgs.follows = "nixpkgs";
     # VRChat (Quest + WiVRn / xrizer) と Unity/ALCOM 制作環境の NixOS モジュール (ユーザー自身のリポジトリ)。
@@ -72,7 +80,7 @@
       niri,
       chaotic,
       gaze,
-      omp,
+      iets,
       droidspaces,
       ...
     }@inputs:
@@ -88,7 +96,6 @@
       mkHomeModules = username: [
         noctalia.homeModules.default
         nixvim.homeModules.nixvim
-        omp.homeManagerModules.default
         ./users/${username}/home.nix
       ];
 
@@ -125,6 +132,7 @@
             niri.nixosModules.niri
             chaotic.nixosModules.default
             gaze.nixosModules.default
+            iets.nixosModules.default
             ./hosts/${host}
             (mkHomeManagerModule (mkHomeModules username))
             {

@@ -5,9 +5,25 @@
   pkgs,
   ...
 }:
-
+let
+  # フタを閉じた時のサスペンドを切り替える (lid-suspend on|off|toggle|status)。
+  # 下の switch-events から handle で呼ばれ、off の間は何もしない
+  lidSuspend = pkgs.writeShellScriptBin "lid-suspend" ''
+    state="''${XDG_STATE_HOME:-$HOME/.local/state}/lid-suspend"
+    flag="$state/disabled"
+    case "''${1:-status}" in
+      on) rm -f "$flag"; echo "lid-suspend: on" ;;
+      off) mkdir -p "$state"; touch "$flag"; echo "lid-suspend: off" ;;
+      toggle) if [ -e "$flag" ]; then exec "$0" on; else exec "$0" off; fi ;;
+      status) if [ -e "$flag" ]; then echo "lid-suspend: off"; else echo "lid-suspend: on"; fi ;;
+      handle) [ -e "$flag" ] || exec noctalia msg session lock-and-suspend ;;
+      *) echo "usage: lid-suspend [on|off|toggle|status]" >&2; exit 1 ;;
+    esac
+  '';
+in
 {
   home.packages = with pkgs; [
+    lidSuspend
     grim
     slurp
     wl-clipboard
@@ -89,7 +105,7 @@
       ])
 
       (plain "window-rule" [
-        (leaf "match" { app-id = "^org.wezfurlong.wezterm$"; })
+        (leaf "match" { app-id = "^odango$"; })
         (plain "background-effect" [
           (leaf "blur" true)
           (leaf "xray" true)
@@ -118,6 +134,7 @@
         (plain "touchpad" [
           (flag "tap")
           (flag "natural-scroll")
+          (leaf "click-method" "clickfinger")
           # ポインタ感度を上げる (-1.0〜1.0、既定 0.0)。遅い/速いときはこの値を振る
           (leaf "accel-speed" 0.6)
         ])
@@ -208,7 +225,7 @@
       (plain "binds" (
         [
           (plain "Mod+Q" [
-            (leaf "spawn" [ "wezterm" ])
+            (leaf "spawn" [ "odango" ])
           ])
 
           (plain "Mod+D" [
@@ -242,11 +259,11 @@
           ])
 
           (plain "Mod+J" [
-            (flag "focus-window-down")
+            (flag "focus-window-or-workspace-down")
           ])
 
           (plain "Mod+K" [
-            (flag "focus-window-up")
+            (flag "focus-window-or-workspace-up")
           ])
 
           (plain "Mod+L" [
@@ -259,11 +276,11 @@
           ])
 
           (plain "Mod+Shift+J" [
-            (flag "move-window-down")
+            (flag "move-window-down-or-to-workspace-down")
           ])
 
           (plain "Mod+Shift+K" [
-            (flag "move-window-up")
+            (flag "move-window-up-or-to-workspace-up")
           ])
 
           (plain "Mod+Shift+L" [
@@ -344,10 +361,8 @@
       (plain "switch-events" [
         (plain "lid-close" [
           (leaf "spawn" [
-            "noctalia"
-            "msg"
-            "session"
-            "lock-and-suspend"
+            "${lidSuspend}/bin/lid-suspend"
+            "handle"
           ])
         ])
       ])

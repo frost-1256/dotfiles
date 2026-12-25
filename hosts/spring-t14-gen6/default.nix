@@ -108,7 +108,7 @@
   };
 
   # フタ (Lid) の処理は Niri の switch-events (home/niri/config.nix の
-  # lid-close → noctalia lock-and-suspend) に一本化する。
+  # lid-close → lid-suspend handle → noctalia lock-and-suspend) に一本化する。
   # logind 側でも suspend すると二重に走るため ignore にする。
   services.logind.settings.Login = {
     HandleLidSwitch = "ignore";

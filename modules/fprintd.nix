@@ -24,7 +24,7 @@
   # stamp 判定で素通しする。
   systemd.services.fprintd.serviceConfig = {
     Restart = "on-failure";
-    RestartSec = "2s";
+    RestartSec = "30s";
     # 上流 unit は ProtectSystem=strict + ProtectKernelTunables で /sys が
     # read-only のため、ExecStartPre からの unbind/bind には例外が要る
     # (無いと Read-only file system で再列挙が黙って死ぬ。00:42:09 実測)。

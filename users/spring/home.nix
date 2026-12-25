@@ -14,9 +14,10 @@ in
     ../../home/shell
     ../../home/git
     ../../home/noctalia
-    ../../home/wezterm
-    ../../home/omp
+    ../../home/odango
+    ../../home/fastfetch
     ../../home/claude
+    ../../home/basis
     ../../home/core.nix
   ];
   # nixpkgs は nixos-unstable-small を追うが、home-manager / nixvim は 26.11
@@ -35,8 +36,8 @@ in
   };
 
   home.packages = with pkgs; [
-    floorp-bin
-    fastfetch
+    # nixpkgs から削除されたので自前の flake で引き継いだもの
+    inputs.floorp-bin.packages.${system}.floorp-bin
     # gh / nix-search-cli は home/shell 側 (portable と共通)
     nwg-displays
     gthumb
